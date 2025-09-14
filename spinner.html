@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Product Becho Selector 😆😆</title>
+  <style>
+    :root{
+      --size: min(86vmin, 560px);
+      --bg: linear-gradient(180deg,#0f172a,#041024);
+      --accent: #ff7a59;
+      --glass: rgba(255,255,255,0.06);
+      --text: #e6eef8;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:var(--text);background:var(--bg);
+    }
+    .card{
+      width:calc(var(--size) + 40px);
+      max-width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:22px;box-shadow:0 8px 40px rgba(2,6,23,0.6);
+      display:grid;grid-template-rows:auto 1fr auto;gap:16px;align-items:center;
+    }
+    header{display:flex;align-items:center;gap:14px}
+    .logo{width:46px;height:46px;border-radius:10px;background:var(--glass);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:18px}
+    h1{margin:0;font-size:1.15rem}
+    p.lead{margin:0;color:rgba(230,238,248,0.75);font-size:0.9rem}
+
+    .wheel-wrap{display:flex;align-items:center;justify-content:center;padding:8px}
+    .wheel{
+      width:var(--size);height:var(--size);border-radius:50%;position:relative;display:grid;place-items:center;
+      box-shadow:inset 0 8px 30px rgba(0,0,0,0.5), 0 10px 40px rgba(2,6,23,0.6);
+      background:conic-gradient(from 0deg,var(--glass),transparent 1%);
+      transition:transform 6s cubic-bezier(.12,.9,.28,1);
+      will-change:transform;
+    }
+
+    /* pointer */
+    .pointer{position:absolute;top:-18px;left:50%;transform:translateX(-50%) rotate(180deg);z-index:30}
+    .pointer svg{filter:drop-shadow(0 6px 12px rgba(0,0,0,0.45))}
+
+    /* center hub */
+    .hub{position:absolute;width:86px;height:86px;border-radius:50%;background:linear-gradient(180deg,#0b1220,#061026);display:flex;align-items:center;justify-content:center;z-index:20;border:6px solid rgba(255,255,255,0.03)}
+    .hub .label{font-weight:700;font-size:0.95rem;color:var(--accent)}
+
+    .controls{display:flex;gap:12px;align-items:center;justify-content:center;padding:12px}
+    button{background:linear-gradient(180deg,var(--accent),#ff6538);border:none;padding:12px 18px;border-radius:10px;color:white;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(255,122,89,0.18)}
+    button:disabled{opacity:0.5;cursor:not-allowed}
+
+    .result{margin-top:6px;text-align:center;font-weight:600;color:var(--accent);min-height:1.1rem}
+
+    footer{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:rgba(230,238,248,0.6)}
+
+    /* modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal {
+      background: #fff;
+      color: #111;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      text-align: center;
+      max-width: 90%;
+      font-family: sans-serif;
+    }
+    .modal h2 { margin: 0 0 12px; color: #ff7a59; }
+    .modal button {
+      background: #ff7a59;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    @media (max-width:480px){
+      :root{--size:86vmin}
+      .hub{width:66px;height:66px}
+    }
+    .config-panel {
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 300px;
+      background: var(--glass);
+      padding: 20px;
+      transform: translateX(-100%);
+      transition: transform 0.3s;
+      backdrop-filter: blur(10px);
+      z-index: 90;
+    }
+    .config-panel.open {
+      transform: translateX(0);
+    }
+    .config-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .config-form input {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+    }
+    .config-form button {
+      margin-top: 10px;
+    }
+    .config-toggle {
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      z-index: 91;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="application" aria-label="Mia's Lucky Draw Spinner">
+    <header>
+      <div class="logo">💀</div>
+      <div>
+        <h1>Product Becho Selector 😆😆</h1>
+        <p class="lead">Ab ye Bechna padega jindagi bhar!! 😉🤣😂</p>
+      </div>
+    </header>
+
+    <main class="wheel-wrap">
+      <div style="position:relative;">
+        <!-- pointer -->
+        <div class="pointer" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L15 9H9L12 2Z" fill="#ff7a59"/>
+            <circle cx="12" cy="15" r="6" fill="#ff7a59" opacity="0.12"/>
+          </svg>
+        </div>
+
+        <!-- wheel (SVG) -->
+        <div id="wheel" class="wheel" role="img" aria-label="Prize wheel" tabindex="0">
+          <svg id="wheel-svg" viewBox="0 0 500 500" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g transform="translate(250,250)"></g>
+          </svg>
+
+          <div class="hub" aria-hidden="true">
+            <div class="label">💀</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="controls">
+      <button id="spinBtn">SPIN</button>
+    </div>
+
+    <div class="result" id="result">&nbsp;</div>
+
+    <footer>
+      <div>10 sections — customizable</div>
+      <div style="opacity:0.75">Made with ❤️</div>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle"></h2>
+      <button id="closeModal">Close</button>
+    </div>
+  </div>
+  <button class="config-toggle" id="configToggle">⚙️ Configure</button>
+  <div class="config-panel" id="configPanel">
+    <h2 style="color: var(--text)">Configure Products</h2>
+    <form class="config-form" id="productForm">
+      <div id="productInputs">
+        <input type="text" placeholder="Product 1" required>
+      </div>
+      <button type="button" id="addProduct">+ Add Product</button>
+      <button type="submit">Update Wheel</button>
+    </form>
+  </div>
+
+
+  <script>
+    let products = [
+      'Wireless Headphones',
+      'Smartwatch',
+      'Coffee Maker',
+      'Gift Card ₹500',
+      'Backpack',
+      'Bluetooth Speaker',
+      'Portable Charger',
+      'Sunglasses',
+      'Fitness Band',
+      'Mystery Box'
+    ];
+
+    let sliceCount = products.length;
+    let sliceAngle = 360 / sliceCount;
+
+    const wheel = document.getElementById('wheel');
+    const svgGroup = document.querySelector('#wheel-svg g');
+    const spinBtn = document.getElementById('spinBtn');
+    const resultEl = document.getElementById('result');
+
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeModal = document.getElementById('closeModal');
+
+    let currentRotation = 0;
+    let spinning = false;
+
+    const colors = ['#FFEDD5','#FFF1F2','#ECFDF5','#EEF2FF','#FEF3C7','#FCE7F3','#E6FFFA','#F3F4F6','#FFF7ED','#F8FAFC'];
+
+    // function buildWheel(){
+    //   svgGroup.innerHTML = '';
+    //   const radius = 200;
+    //   for(let i=0;i<sliceCount;i++){
+    //     const startDeg = i * sliceAngle;
+    //     const endDeg = (i+1) * sliceAngle;
+    //     const largeArc = sliceAngle > 180 ? 1 : 0;
+
+    //     const x1 = radius * Math.cos((startDeg-90) * Math.PI/180);
+    //     const y1 = radius * Math.sin((startDeg-90) * Math.PI/180);
+    //     const x2 = radius * Math.cos((endDeg-90) * Math.PI/180);
+    //     const y2 = radius * Math.sin((endDeg-90) * Math.PI/180);
+
+    //     const pathData = `M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+    //     const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    //     path.setAttribute('d', pathData);
+    //     path.setAttribute('fill', colors[i % colors.length]);
+    //     path.setAttribute('stroke', 'rgba(0,0,0,0.06)');
+    //     path.setAttribute('stroke-width', '1');
+    //     svgGroup.appendChild(path);
+
+    //     const midAngle = (startDeg + endDeg)/2 - 90;
+    //     const labelRadius = radius * 0.64;
+    //     const lx = labelRadius * Math.cos(midAngle * Math.PI/180);
+    //     const ly = labelRadius * Math.sin(midAngle * Math.PI/180);
+
+    //     const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    //     text.setAttribute('x', lx);
+    //     text.setAttribute('y', ly);
+    //     text.setAttribute('font-size', '14');
+    //     text.setAttribute('text-anchor', 'middle');
+    //     text.setAttribute('dominant-baseline','middle');
+    //     text.setAttribute('transform', `rotate(${midAngle+180} ${lx} ${ly})`);
+    //     text.setAttribute('fill','#0b1220');
+    //     text.style.fontWeight = '700';
+    //     text.textContent = products[i];
+    //     svgGroup.appendChild(text);
+    //   }
+    // }
+    function buildWheel(){
+      svgGroup.innerHTML = '';
+      const radius = 200;
+      for(let i=0;i<sliceCount;i++){
+        const startDeg = i * sliceAngle;
+        const endDeg = (i+1) * sliceAngle;
+        const largeArc = sliceAngle > 180 ? 1 : 0;
+
+        const x1 = radius * Math.cos((startDeg-90) * Math.PI/180);
+        const y1 = radius * Math.sin((startDeg-90) * Math.PI/180);
+        const x2 = radius * Math.cos((endDeg-90) * Math.PI/180);
+        const y2 = radius * Math.sin((endDeg-90) * Math.PI/180);
+
+        const pathData = `M 0 0 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d', pathData);
+        path.setAttribute('fill', colors[i % colors.length]);
+        path.setAttribute('stroke', 'rgba(0,0,0,0.06)');
+        path.setAttribute('stroke-width', '1');
+        svgGroup.appendChild(path);
+
+        const midAngle = (startDeg + endDeg)/2 - 90;
+        const labelRadius = radius * 0.64;
+        const lx = labelRadius * Math.cos(midAngle * Math.PI/180);
+        const ly = labelRadius * Math.sin(midAngle * Math.PI/180);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+        text.setAttribute('x', lx);
+        text.setAttribute('y', ly);
+        text.setAttribute('font-size', '14');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('dominant-baseline','middle');
+        text.setAttribute('transform', `rotate(${midAngle+180} ${lx} ${ly})`);
+        text.setAttribute('fill','#0b1220');
+        text.style.fontWeight = '700';
+        text.textContent = products[i];
+        svgGroup.appendChild(text);
+      }
+    }
+    buildWheel();
+
+    function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+
+    function spin(){
+      if(spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      resultEl.textContent = '';
+
+      const chosenIndex = randInt(0,sliceCount-1);
+      const spins = randInt(6,10);
+      const sliceCenter = chosenIndex * sliceAngle + sliceAngle/2;
+      const jitter = (Math.random() - 0.5) * (sliceAngle * 0.6);
+      const target = spins*360 + (360 - sliceCenter) + jitter;
+      const duration = 6000;
+      wheel.style.transition = `transform ${duration}ms cubic-bezier(.12,.9,.28,1)`;
+
+      currentRotation = (currentRotation + target) % 360000;
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      const onEnd = () => {
+        wheel.style.transition = 'none';
+        currentRotation = currentRotation % 360;
+        if(currentRotation < 0) currentRotation += 360;
+
+        // Fix: Adjust the index calculation to match the pointer position exactly
+        const angleAtTop = currentRotation % 360;
+        let landedIndex = Math.floor(angleAtTop / sliceAngle);
+        landedIndex = (sliceCount - landedIndex - 1) % sliceCount;
+
+        const prize = products[landedIndex];
+        resultEl.textContent = `You got: ${prize}`;
+        flashSlice(landedIndex);
+
+        // Show modal
+        modalTitle.textContent = `Ye bechna padega bhai 😁: ${prize}!`;
+        modalOverlay.style.display = 'flex';
+
+        spinning = false;
+        spinBtn.disabled = false;
+        wheel.removeEventListener('transitionend', onEnd);
+      };
+
+      wheel.addEventListener('transitionend', onEnd);
+    }
+
+    function flashSlice(idx){
+      const paths = svgGroup.querySelectorAll('path');
+      const targetPath = paths[idx];
+      if(!targetPath) return;
+      const original = targetPath.getAttribute('fill');
+      targetPath.setAttribute('fill', '#ffdfd0');
+      setTimeout(()=>{ targetPath.setAttribute('fill', original); }, 1800);
+    }
+
+    spinBtn.addEventListener('click', spin);
+
+    closeModal.addEventListener('click', ()=>{
+      modalOverlay.style.display = 'none';
+    });
+
+    wheel.addEventListener('keydown', (e)=>{
+      if(e.key === ' ' || e.key === 'Enter'){
+        e.preventDefault(); spin();
+      }
+    });
+    wheel.addEventListener('click', ()=>spin());
+
+    const live = document.createElement('div');
+    live.setAttribute('aria-live','polite');
+    live.style.position='absolute';live.style.left='-9999px';live.style.top='auto';
+    document.body.appendChild(live);
+    const obs = new MutationObserver(()=>{live.textContent = resultEl.textContent});
+    obs.observe(resultEl, {childList:true});
+
+    if(products.length !== 10) console.warn('Products length is not 10 — adjust to have exactly 10 sections.');
+    const configToggle = document.getElementById('configToggle');
+    const configPanel = document.getElementById('configPanel');
+    const productForm = document.getElementById('productForm');
+    const productInputs = document.getElementById('productInputs');
+    const addProductBtn = document.getElementById('addProduct');
+
+    configToggle.addEventListener('click', () => {
+      configPanel.classList.toggle('open');
+    });
+
+    addProductBtn.addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = `Product ${productInputs.children.length + 1}`;
+      input.required = true;
+      productInputs.appendChild(input);
+    });
+
+    // productForm.addEventListener('submit', (e) => {
+    //   e.preventDefault();
+    //   const inputs = productInputs.querySelectorAll('input');
+    //   products.length = 0; // Clear existing products
+    //   inputs.forEach(input => products.push(input.value));
+    //   sliceCount = products.length;
+    //   sliceAngle = 360 / sliceCount;
+    //   buildWheel();
+    //   configPanel.classList.remove('open');
+    // });
+//     productForm.addEventListener('submit', e => {
+//   e.preventDefault();
+//   const inputs = productInputs.querySelectorAll('input');
+
+//   products = Array.from(inputs).map(i => i.value.trim());
+//   sliceCount = products.length;
+//   sliceAngle = 360 / sliceCount;
+
+//   buildWheel();
+//   currentRotation = 0;
+//   wheel.style.transform = 'rotate(0deg)';
+//   configPanel.classList.remove('open');
+//   resultEl.textContent = '';
+// });
+
+    productForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputs = productInputs.querySelectorAll('input');
+      products.length = 0; // Clear existing products
+      inputs.forEach(input => products.push(input.value));
+      sliceCount = products.length;
+      sliceAngle = 360 / sliceCount;
+      
+      // Clear the existing wheel
+      svgGroup.innerHTML = '';
+      // Rebuild the wheel with new products
+      buildWheel();
+      
+      // Reset rotation
+      currentRotation = 0;
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+      
+      configPanel.classList.remove('open');
+      resultEl.textContent = '';
+    });
+  
+  </script>
+</body>
+</html>
